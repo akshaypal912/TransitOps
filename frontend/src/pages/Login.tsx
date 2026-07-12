@@ -58,7 +58,7 @@ export default function LoginPage() {
         </div>
 
         {/* Card */}
-        <div className="border border-zinc-600 bg-zinc-900 shadow-2xl">
+        <div className="border border-zinc-600 bg-zinc-900 shadow-2xl" role="main">
           {/* Top accent bar for the rectangular, structured vibe */}
           <div className="h-1 w-full bg-indigo-500" />
 
@@ -110,6 +110,10 @@ export default function LoginPage() {
             </form>
           </div>
         </div>
+
+        <p className="mt-6 text-center text-xs text-zinc-500">
+          © {new Date().getFullYear()} TransitOps · Smart Transport Operations
+        </p>
       </div>
     </div>
   )

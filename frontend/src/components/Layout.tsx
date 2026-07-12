@@ -99,11 +99,14 @@ export function Layout() {
                 )
               }
             >
-              <item.icon className="size-4" />
+              <item.icon className="size-4 shrink-0" />
               {item.label}
             </NavLink>
           ))}
         </nav>
+        <div className="border-t px-4 py-3 text-xs text-sidebar-foreground/40">
+          TransitOps v1.0
+        </div>
       </aside>
 
       {/* Backdrop for mobile */}

@@ -243,8 +243,9 @@ export default function DashboardPage() {
                 <TableBody>
                   {data?.recentTrips.length === 0 && (
                     <TableRow>
-                      <TableCell colSpan={5} className="text-center text-muted-foreground">
-                        No trips yet.
+                      <TableCell colSpan={5} className="py-10 text-center">
+                        <Bus className="mx-auto mb-2 size-8 text-muted-foreground/40" />
+                        <p className="text-sm text-muted-foreground">No trips recorded yet.</p>
                       </TableCell>
                     </TableRow>
                   )}

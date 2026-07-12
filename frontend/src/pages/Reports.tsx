@@ -9,7 +9,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import { Download, Gauge, Loader2, TrendingUp, Wallet } from 'lucide-react'
+import { Download, FileText, Gauge, Loader2, TrendingUp, Wallet } from 'lucide-react'
 import { toast } from 'sonner'
 import { apiData, getToken } from '@/lib/api'
 import { useFetch } from '@/hooks/useFetch'
@@ -61,14 +61,22 @@ function SummaryCard({
   )
 }
 
+const EXPORTS = {
+  csv: { path: '/api/reports/export.csv', filename: 'transitops-vehicle-report.csv' },
+  pdf: { path: '/api/reports/export.pdf', filename: 'transitops-fleet-report.pdf' },
+} as const
+
+type ExportFormat = keyof typeof EXPORTS
+
 export default function ReportsPage() {
   const { data, loading } = useFetch<ReportData>(() => apiData<ReportData>('/reports'), [])
-  const [downloading, setDownloading] = useState(false)
+  const [downloading, setDownloading] = useState<ExportFormat | null>(null)
 
-  async function handleExport() {
-    setDownloading(true)
+  async function handleExport(format: ExportFormat) {
+    const { path, filename } = EXPORTS[format]
+    setDownloading(format)
     try {
-      const res = await fetch('/api/reports/export.csv', {
+      const res = await fetch(path, {
         headers: { Authorization: `Bearer ${getToken()}` },
       })
       if (!res.ok) throw new Error('Export failed')
@@ -76,16 +84,16 @@ export default function ReportsPage() {
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.href = url
-      a.download = 'transitops-vehicle-report.csv'
+      a.download = filename
       document.body.appendChild(a)
       a.click()
       a.remove()
       URL.revokeObjectURL(url)
-      toast.success('Report exported')
+      toast.success(`${format.toUpperCase()} exported`)
     } catch {
       toast.error('Failed to export report')
     } finally {
-      setDownloading(false)
+      setDownloading(null)
     }
   }
 
@@ -104,14 +112,28 @@ export default function ReportsPage() {
         title="Reports & Analytics"
         description="Fuel efficiency, operational cost, and vehicle ROI."
         actions={
-          <Button onClick={handleExport} disabled={downloading} variant="outline">
-            {downloading ? (
-              <Loader2 className="mr-1 size-4 animate-spin" />
-            ) : (
-              <Download className="mr-1 size-4" />
-            )}
-            Export CSV
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              onClick={() => handleExport('csv')}
+              disabled={downloading !== null}
+              variant="outline"
+            >
+              {downloading === 'csv' ? (
+                <Loader2 className="mr-1 size-4 animate-spin" />
+              ) : (
+                <Download className="mr-1 size-4" />
+              )}
+              Export CSV
+            </Button>
+            <Button onClick={() => handleExport('pdf')} disabled={downloading !== null}>
+              {downloading === 'pdf' ? (
+                <Loader2 className="mr-1 size-4 animate-spin" />
+              ) : (
+                <FileText className="mr-1 size-4" />
+              )}
+              Export PDF
+            </Button>
+          </div>
         }
       />
 

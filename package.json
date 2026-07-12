@@ -1,0 +1,23 @@
+{
+  "name": "transitops",
+  "version": "0.1.0",
+  "private": true,
+  "description": "TransitOps - Smart Transport Operations Platform (monorepo)",
+  "workspaces": [
+    "frontend",
+    "backend",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=backend & npm run dev --workspace=frontend",
+    "dev:frontend": "npm run dev --workspace=frontend",
+    "dev:backend": "npm run dev --workspace=backend",
+    "build": "npm run build --workspace=packages/database && npm run build --workspace=backend && npm run build --workspace=frontend",
+    "db:generate": "npm run generate --workspace=packages/database",
+    "db:migrate": "npm run migrate --workspace=packages/database",
+    "db:studio": "npm run studio --workspace=packages/database"
+  },
+  "devDependencies": {
+    "@types/node": "^26.1.1"
+  }
+}

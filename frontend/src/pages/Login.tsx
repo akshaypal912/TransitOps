@@ -9,8 +9,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 
-const DEMO_ACCOUNTS = [{ label: 'Admin', email: 'admin@transitops.dev' }]
-
 export default function LoginPage() {
   const { user, loading, login } = useAuth()
   const navigate = useNavigate()
@@ -84,22 +82,6 @@ export default function LoginPage() {
               <p className="mb-2 text-center text-xs text-muted-foreground">
                 Demo admin account (password: password123)
               </p>
-              <div className="flex flex-wrap justify-center gap-2">
-                {DEMO_ACCOUNTS.map((acc) => (
-                  <Button
-                    key={acc.email}
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => {
-                      setEmail(acc.email)
-                      setPassword('password123')
-                    }}
-                  >
-                    {acc.label}
-                  </Button>
-                ))}
-              </div>
             </div>
           </CardContent>
         </Card>

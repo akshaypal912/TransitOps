@@ -10,6 +10,7 @@ import MaintenancePage from '@/pages/Maintenance'
 import FuelPage from '@/pages/Fuel'
 import ExpensesPage from '@/pages/Expenses'
 import ReportsPage from '@/pages/Reports'
+import UsersPage from '@/pages/Users'
 
 function App() {
   return (
@@ -25,6 +26,7 @@ function App() {
           <Route path="/fuel" element={<FuelPage />} />
           <Route path="/expenses" element={<ExpensesPage />} />
           <Route path="/reports" element={<ReportsPage />} />
+          <Route path="/users" element={<UsersPage />} />
         </Route>
       </Route>
     </Routes>

@@ -3,6 +3,7 @@ import cors from 'cors'
 import { env } from './config/env.js'
 import { errorHandler, notFoundHandler } from './middleware/error.js'
 import authRoutes from './routes/auth.routes.js'
+import userRoutes from './routes/user.routes.js'
 import vehicleRoutes from './routes/vehicle.routes.js'
 import driverRoutes from './routes/driver.routes.js'
 import tripRoutes from './routes/trip.routes.js'
@@ -22,6 +23,7 @@ app.get('/api/health', (_req, res) => {
 })
 
 app.use('/api/auth', authRoutes)
+app.use('/api/users', userRoutes)
 app.use('/api/vehicles', vehicleRoutes)
 app.use('/api/drivers', driverRoutes)
 app.use('/api/trips', tripRoutes)

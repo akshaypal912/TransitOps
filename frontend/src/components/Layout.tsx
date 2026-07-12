@@ -11,13 +11,14 @@ import {
   Receipt,
   Route,
   Sun,
+  UserCog,
   Users,
   Wrench,
   X,
 } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import { useTheme } from '@/context/ThemeProvider'
-import { ROLE_LABELS } from '@/lib/permissions'
+import { isAdmin, ROLE_LABELS } from '@/lib/permissions'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import {
@@ -30,14 +31,15 @@ import {
 } from '@/components/ui/dropdown-menu'
 
 const NAV_ITEMS = [
-  { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
-  { to: '/vehicles', label: 'Vehicles', icon: Bus },
-  { to: '/drivers', label: 'Drivers', icon: Users },
-  { to: '/trips', label: 'Trips', icon: Route },
-  { to: '/maintenance', label: 'Maintenance', icon: Wrench },
-  { to: '/fuel', label: 'Fuel Logs', icon: Fuel },
-  { to: '/expenses', label: 'Expenses', icon: Receipt },
-  { to: '/reports', label: 'Reports', icon: BarChart3 },
+  { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true, adminOnly: false },
+  { to: '/vehicles', label: 'Vehicles', icon: Bus, adminOnly: false },
+  { to: '/drivers', label: 'Drivers', icon: Users, adminOnly: false },
+  { to: '/trips', label: 'Trips', icon: Route, adminOnly: false },
+  { to: '/maintenance', label: 'Maintenance', icon: Wrench, adminOnly: false },
+  { to: '/fuel', label: 'Fuel Logs', icon: Fuel, adminOnly: false },
+  { to: '/expenses', label: 'Expenses', icon: Receipt, adminOnly: false },
+  { to: '/reports', label: 'Reports', icon: BarChart3, adminOnly: false },
+  { to: '/users', label: 'Users', icon: UserCog, adminOnly: true },
 ]
 
 export function Layout() {
@@ -82,7 +84,7 @@ export function Layout() {
           </Button>
         </div>
         <nav className="flex-1 space-y-1 overflow-y-auto p-3">
-          {NAV_ITEMS.map((item) => (
+          {NAV_ITEMS.filter((item) => !item.adminOnly || isAdmin(user?.role)).map((item) => (
             <NavLink
               key={item.to}
               to={item.to}

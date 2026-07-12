@@ -16,10 +16,11 @@ datasource db {
 
 enum UserRole {
   ADMIN
-  FLEET_MANAGER
-  DRIVER
-  SAFETY_OFFICER
-  FINANCIAL_ANALYST
+  VEHICLE_MANAGER
+  DRIVER_MANAGER
+  TRIP_MANAGER
+  MAINTENANCE_MANAGER
+  FINANCE_MANAGER
 }
 
 enum VehicleType {
@@ -74,7 +75,7 @@ model User {
   email        String     @unique
   passwordHash String
   name         String
-  role         UserRole   @default(FLEET_MANAGER)
+  role         UserRole
   isActive     Boolean    @default(true)
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt

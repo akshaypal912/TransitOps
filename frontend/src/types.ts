@@ -1,9 +1,10 @@
 export type UserRole =
   | 'ADMIN'
-  | 'FLEET_MANAGER'
-  | 'DRIVER'
-  | 'SAFETY_OFFICER'
-  | 'FINANCIAL_ANALYST'
+  | 'VEHICLE_MANAGER'
+  | 'DRIVER_MANAGER'
+  | 'TRIP_MANAGER'
+  | 'MAINTENANCE_MANAGER'
+  | 'FINANCE_MANAGER'
 
 export type VehicleType = 'TRUCK' | 'VAN' | 'CAR' | 'BUS' | 'TRAILER' | 'BIKE'
 export type VehicleStatus = 'AVAILABLE' | 'ON_TRIP' | 'IN_SHOP' | 'RETIRED'
@@ -17,6 +18,16 @@ export interface User {
   name: string
   email: string
   role: UserRole
+}
+
+export interface AdminUser {
+  id: string
+  name: string
+  email: string
+  role: UserRole
+  isActive: boolean
+  createdAt: string
+  updatedAt: string
 }
 
 export interface Vehicle {

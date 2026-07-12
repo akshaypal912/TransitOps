@@ -9,13 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 
-const DEMO_ACCOUNTS = [
-  { label: 'Admin', email: 'admin@transitops.dev' },
-  { label: 'Fleet Manager', email: 'fleet@transitops.dev' },
-  { label: 'Driver', email: 'driver@transitops.dev' },
-  { label: 'Safety Officer', email: 'safety@transitops.dev' },
-  { label: 'Financial Analyst', email: 'finance@transitops.dev' },
-]
+const DEMO_ACCOUNTS = [{ label: 'Admin', email: 'admin@transitops.dev' }]
 
 export default function LoginPage() {
   const { user, loading, login } = useAuth()
@@ -88,7 +82,7 @@ export default function LoginPage() {
 
             <div className="mt-6">
               <p className="mb-2 text-center text-xs text-muted-foreground">
-                Demo accounts (password: password123)
+                Demo admin account (password: password123)
               </p>
               <div className="flex flex-wrap justify-center gap-2">
                 {DEMO_ACCOUNTS.map((acc) => (

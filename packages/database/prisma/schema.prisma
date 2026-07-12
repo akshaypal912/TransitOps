@@ -1,4 +1,4 @@
-// Prisma schema for TransitOps
+// Prisma schema for TransitOps — Smart Transport Operations Platform
 // docs: https://pris.ly/d/prisma-schema
 
 generator client {
@@ -10,11 +10,212 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model HealthCheck {
+// ----------------------------------------------------------------------------
+// Enums
+// ----------------------------------------------------------------------------
+
+enum UserRole {
+  ADMIN
+  FLEET_MANAGER
+  DRIVER
+  SAFETY_OFFICER
+  FINANCIAL_ANALYST
+}
+
+enum VehicleType {
+  TRUCK
+  VAN
+  CAR
+  BUS
+  TRAILER
+  BIKE
+}
+
+enum VehicleStatus {
+  AVAILABLE
+  ON_TRIP
+  IN_SHOP
+  RETIRED
+}
+
+enum DriverStatus {
+  AVAILABLE
+  ON_TRIP
+  OFF_DUTY
+  SUSPENDED
+}
+
+enum TripStatus {
+  DRAFT
+  DISPATCHED
+  COMPLETED
+  CANCELLED
+}
+
+enum MaintenanceStatus {
+  OPEN
+  CLOSED
+}
+
+enum ExpenseType {
+  TOLL
+  PARKING
+  FINE
+  MAINTENANCE
+  OTHER
+}
+
+// ----------------------------------------------------------------------------
+// Models
+// ----------------------------------------------------------------------------
+
+model User {
+  id           String     @id @default(cuid())
+  email        String     @unique
+  passwordHash String
+  name         String
+  role         UserRole   @default(FLEET_MANAGER)
+  isActive     Boolean    @default(true)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  createdTrips Trip[]     @relation("TripCreatedBy")
+
+  @@index([role])
+}
+
+model Vehicle {
+  id                String            @id @default(cuid())
+  registrationNumber String           @unique
+  name              String
+  type              VehicleType
+  maxLoadCapacity   Float // kilograms
+  odometer          Float             @default(0) // kilometers
+  acquisitionCost   Float             @default(0)
+  status            VehicleStatus     @default(AVAILABLE)
+  region            String?
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  trips             Trip[]
+  maintenanceLogs   MaintenanceLog[]
+  fuelLogs          FuelLog[]
+  expenses          Expense[]
+
+  @@index([status])
+  @@index([type])
+  @@index([region])
+}
+
+model Driver {
+  id            String       @id @default(cuid())
+  name          String
+  licenseNumber String       @unique
+  licenseCategory String
+  licenseExpiry DateTime
+  contactNumber String
+  safetyScore   Int          @default(100)
+  status        DriverStatus @default(AVAILABLE)
+  region        String?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  trips         Trip[]
+
+  @@index([status])
+  @@index([licenseExpiry])
+  @@index([region])
+}
+
+model Trip {
+  id              String     @id @default(cuid())
+  source          String
+  destination     String
+  cargoWeight     Float // kilograms
+  plannedDistance Float // kilometers
+  actualDistance  Float? // set on completion
+  finalOdometer   Float? // set on completion
+  fuelConsumed    Float? // liters, set on completion
+  revenue         Float      @default(0)
+  status          TripStatus @default(DRAFT)
+  notes           String?
+
+  dispatchedAt    DateTime?
+  completedAt     DateTime?
+  cancelledAt     DateTime?
+
+  vehicleId       String
+  vehicle         Vehicle    @relation(fields: [vehicleId], references: [id], onDelete: Restrict)
+  driverId        String
+  driver          Driver     @relation(fields: [driverId], references: [id], onDelete: Restrict)
+  createdById     String?
+  createdBy       User?      @relation("TripCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+
+  fuelLogs        FuelLog[]
+  expenses        Expense[]
+
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  @@index([status])
+  @@index([vehicleId])
+  @@index([driverId])
+}
+
+model MaintenanceLog {
+  id          String            @id @default(cuid())
+  title       String // e.g. "Oil Change"
+  description String?
+  cost        Float             @default(0)
+  status      MaintenanceStatus @default(OPEN)
+  openedAt    DateTime          @default(now())
+  closedAt    DateTime?
+
+  vehicleId   String
+  vehicle     Vehicle           @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  @@index([status])
+  @@index([vehicleId])
+}
+
+model FuelLog {
   id        String   @id @default(cuid())
-  status    String   @default("ok")
+  liters    Float
+  cost      Float
+  odometer  Float?
+  date      DateTime @default(now())
+
+  vehicleId String
+  vehicle   Vehicle  @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  tripId    String?
+  trip      Trip?    @relation(fields: [tripId], references: [id], onDelete: SetNull)
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  @@index([createdAt])
+  @@index([vehicleId])
+  @@index([date])
+}
+
+model Expense {
+  id          String      @id @default(cuid())
+  type        ExpenseType @default(OTHER)
+  amount      Float
+  description String?
+  date        DateTime    @default(now())
+
+  vehicleId   String?
+  vehicle     Vehicle?    @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
+  tripId      String?
+  trip        Trip?       @relation(fields: [tripId], references: [id], onDelete: SetNull)
+
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([vehicleId])
+  @@index([type])
+  @@index([date])
 }

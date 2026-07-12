@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Loader2, Pencil, Plus, Search, Trash2 } from 'lucide-react'
+import { FileText, Loader2, Pencil, Plus, Search, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { api, apiData, ApiError } from '@/lib/api'
 import { useFetch } from '@/hooks/useFetch'
@@ -10,6 +10,7 @@ import type { Vehicle, VehicleStatus, VehicleType } from '@/types'
 import { PageHeader } from '@/components/PageHeader'
 import { StatusBadge } from '@/components/StatusBadge'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
+import { VehicleDocumentsDialog } from '@/components/VehicleDocumentsDialog'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -92,6 +93,7 @@ export default function VehiclesPage() {
   const [form, setForm] = useState<FormState>(emptyForm)
   const [saving, setSaving] = useState(false)
   const [deleteTarget, setDeleteTarget] = useState<Vehicle | null>(null)
+  const [docVehicle, setDocVehicle] = useState<Vehicle | null>(null)
 
   function openCreate() {
     setEditing(null)
@@ -219,21 +221,21 @@ export default function VehiclesPage() {
               <TableHead className="text-right">Odometer</TableHead>
               <TableHead>Region</TableHead>
               <TableHead>Status</TableHead>
-              {canWrite && <TableHead className="text-right">Actions</TableHead>}
+              <TableHead className="text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {loading &&
               Array.from({ length: 5 }).map((_, i) => (
                 <TableRow key={i}>
-                  <TableCell colSpan={canWrite ? 8 : 7}>
+                  <TableCell colSpan={8}>
                     <Skeleton className="h-6 w-full" />
                   </TableCell>
                 </TableRow>
               ))}
             {!loading && data?.length === 0 && (
               <TableRow>
-                <TableCell colSpan={canWrite ? 8 : 7} className="text-center text-muted-foreground">
+                <TableCell colSpan={8} className="text-center text-muted-foreground">
                   No vehicles found.
                 </TableCell>
               </TableRow>
@@ -250,16 +252,31 @@ export default function VehiclesPage() {
                   <TableCell>
                     <StatusBadge status={v.status} />
                   </TableCell>
-                  {canWrite && (
-                    <TableCell className="text-right">
-                      <Button variant="ghost" size="icon" onClick={() => openEdit(v)}>
-                        <Pencil className="size-4" />
-                      </Button>
-                      <Button variant="ghost" size="icon" onClick={() => setDeleteTarget(v)}>
-                        <Trash2 className="size-4 text-destructive" />
-                      </Button>
-                    </TableCell>
-                  )}
+                  <TableCell className="text-right">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => setDocVehicle(v)}
+                      title="Documents"
+                    >
+                      <FileText className="size-4" />
+                    </Button>
+                    {canWrite && (
+                      <>
+                        <Button variant="ghost" size="icon" onClick={() => openEdit(v)} title="Edit">
+                          <Pencil className="size-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => setDeleteTarget(v)}
+                          title="Delete"
+                        >
+                          <Trash2 className="size-4 text-destructive" />
+                        </Button>
+                      </>
+                    )}
+                  </TableCell>
                 </TableRow>
               ))}
           </TableBody>
@@ -381,6 +398,14 @@ export default function VehiclesPage() {
           refetch()
         }}
       />
+
+      {docVehicle && (
+        <VehicleDocumentsDialog
+          vehicle={docVehicle}
+          canWrite={canWrite}
+          onOpenChange={(open) => !open && setDocVehicle(null)}
+        />
+      )}
     </div>
   )
 }

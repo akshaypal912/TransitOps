@@ -31,6 +31,10 @@ pnpm-debug.log*
 # Prisma
 packages/database/prisma/*.db
 
+# Uploaded files
+backend/uploads/
+uploads/
+
 # Vite
 frontend/dist/
 frontend/.vite/

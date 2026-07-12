@@ -12,6 +12,13 @@ export type DriverStatus = 'AVAILABLE' | 'ON_TRIP' | 'OFF_DUTY' | 'SUSPENDED'
 export type TripStatus = 'DRAFT' | 'DISPATCHED' | 'COMPLETED' | 'CANCELLED'
 export type MaintenanceStatus = 'OPEN' | 'CLOSED'
 export type ExpenseType = 'TOLL' | 'PARKING' | 'FINE' | 'MAINTENANCE' | 'OTHER'
+export type DocumentType =
+  | 'REGISTRATION'
+  | 'INSURANCE'
+  | 'PERMIT'
+  | 'POLLUTION'
+  | 'FITNESS'
+  | 'OTHER'
 
 export interface User {
   id: string
@@ -124,6 +131,22 @@ export interface Expense {
   vehicleId: string | null
   tripId: string | null
   vehicle?: { id: string; registrationNumber: string; name: string }
+}
+
+export interface VehicleDocument {
+  id: string
+  type: DocumentType
+  documentNumber: string | null
+  issueDate: string | null
+  expiryDate: string | null
+  fileName: string
+  storedName: string
+  mimeType: string
+  fileSize: number
+  vehicleId: string
+  uploadedBy?: { id: string; name: string; email: string } | null
+  createdAt: string
+  updatedAt: string
 }
 
 export interface DashboardData {

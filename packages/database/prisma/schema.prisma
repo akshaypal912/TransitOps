@@ -66,6 +66,15 @@ enum ExpenseType {
   OTHER
 }
 
+enum DocumentType {
+  REGISTRATION
+  INSURANCE
+  PERMIT
+  POLLUTION
+  FITNESS
+  OTHER
+}
+
 // ----------------------------------------------------------------------------
 // Models
 // ----------------------------------------------------------------------------
@@ -80,7 +89,8 @@ model User {
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt
 
-  createdTrips Trip[]     @relation("TripCreatedBy")
+  createdTrips      Trip[]            @relation("TripCreatedBy")
+  uploadedDocuments VehicleDocument[] @relation("DocumentUploadedBy")
 
   @@index([role])
 }
@@ -102,6 +112,7 @@ model Vehicle {
   maintenanceLogs   MaintenanceLog[]
   fuelLogs          FuelLog[]
   expenses          Expense[]
+  documents         VehicleDocument[]
 
   @@index([status])
   @@index([type])
@@ -219,4 +230,28 @@ model Expense {
   @@index([vehicleId])
   @@index([type])
   @@index([date])
+}
+
+model VehicleDocument {
+  id             String       @id @default(cuid())
+  type           DocumentType @default(OTHER)
+  documentNumber String?
+  issueDate      DateTime?
+  expiryDate     DateTime?
+  fileName       String // original filename
+  storedName     String // filename on disk
+  mimeType       String
+  fileSize       Int // bytes
+
+  vehicleId      String
+  vehicle        Vehicle      @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  uploadedById   String?
+  uploadedBy     User?        @relation("DocumentUploadedBy", fields: [uploadedById], references: [id], onDelete: SetNull)
+
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([vehicleId])
+  @@index([type])
+  @@index([expiryDate])
 }
